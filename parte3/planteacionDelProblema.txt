@@ -1,0 +1,51 @@
+1.- Definir etiquetas ORG y END
+	-Almacenar en un array la existencia de un ORG (ejemplo: Directivas[0] = ORG,
+	 Directivas[1] = 'Operando de ORG', Directivas [2] = END)
+	-Si están vacíos, almacenarlos
+	-Si tienen valores, y dentro del código encuentra un error, marcar error.
+	-Almacenar valores según el tipo de CODOP tipo String
+	valorCODOP -> ['CONTLOG','VALOR', 'DIR_INIC'] (CONTLOG -> $1010, VALOR -> 0A[EQU], DIR_INIC -> ORG)
+2.-EQU
+	-Debe tener una etiqueta y un operando, de lo contrario, debe ser error
+	-Almacenar la etiqueta con el valor dado en EQU y agregar un atributo extra para etiqueta
+	tipoEtiqueta -> ['RELATIVO','VALOR'] (RELATIVO -> CONTLOG, VALOR -> EQU)
+3.- DC y DS
+	-Pueden tener o no una etiqueta antes de su declaración
+	-Crear un atributo a la clase postByteInst (postbyte de la instruccion)
+	DC
+	-Pueden almacenar letras o varios valores númericos
+	-Definir su postbyte separado por BYTE de cada caracter/numero correspondiente
+	-Genera peso en memoria, su tamaño final, corresponde al numero de bytes encontrados en el postbyte
+	DS
+	-Reservan espacios de memoria (0 en default para postbyte)
+	
+4.- Contlog
+	Definidos el ORG y el END
+		-Comenzar el CONTLOG desde el ORG
+		-Sumar decimalmente los postbyte con el contlog y luego imprimirlos en hexadecimal
+		 O sumar hexadecimales directamente
+	Al encontrar algún EQU, sumar +0 al contlog, almacenar e imprimir el valor del operando en EQU
+5.- Crear archivo .lst
+	Creada nuestra tabla + contlog, hacer lo siguiente:
+		-Si no existe, crea el archivo
+		-Si existe, reescribe el archivo
+		-En la columna TIPO almacenar el valor que contenga la primera columna del programa (CONTLOG)
+		-Si en las instrucciones, encuentra '-', almacenar 'NULL'
+6.- TABSIM
+	Cada etiqueta encontrada
+		-Almacenarla en un Arraylist
+		-Almacena en nuevo atributo valorEtiqueta
+			-Si EQU es el CODOP, almacena el operando
+			-De lo contrario, almacena el CONTLOG
+		Cada tres espacios del array deben corresponder de la siguiente manera
+			etiquetas[0] = nombreEtiqueta, etiquetas[1] = tipoEtiqueta, etiquetas[2] = Valor Etiqueta
+		Puede ser un ciclo while con un incrementador 'i' que avance de tres en tres
+		Ejemplo:
+		
+		mientras etiquetas[i] != null
+			Escribe en tabsim etiquetas[i+1] //Escribe el tipo de etiqueta
+			Escribe en tabsim etiquetas[i] //Escribe el nombre de etiqueta
+			Escribe en tabsim etiquetas[i+2] //Escribe el valor de etiqueta
+			i+3
+
+	 

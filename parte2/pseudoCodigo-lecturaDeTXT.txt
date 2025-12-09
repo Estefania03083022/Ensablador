@@ -1,0 +1,44 @@
+
+boolean extraerLineas(String nombreArchivo, String codop, ArrayList cadenas[])
+{
+	int i = 0;
+	mientras que(linea != null)
+	{
+		si(linea.iniciaCon(codop))
+		{
+			cadenas[i] = linea; //Extrae la linea completa
+		}
+	}
+	si cadenas[0] != nulo
+		return true
+	de lo contrario
+		return false
+}
+
+
+
+//Dentro del codigo
+
+si(extraerLineas("excelatxt.txt", codop.getText(), cadenas[]))
+	{//Es verdadero
+		for(int i = 0, i < cadenas.tamaño; i++)
+		{
+			String palabras = split cadenas[] (";") //Ahora si hacemos la separacion por ;
+
+			si(codop.getText().equals(palabras[0]) && codop.getDir().equals(palabras[2])) 
+			//Si el codop correspone su nombre y si corresponde su direccionamiento
+
+			{
+				oper.setTipoOper(palabras[1]); //Almacena el tipo de operando
+				codop.setTaman(palabras[3]); //Almacena el tamaño del postbyte
+				i = cadenas.tamaño;
+			}
+		}
+	}de lo contrario //Es falso
+	{
+		imprimir.(codop no encontrado)
+			codop.setText(Error: no encontrado)
+			oper.setTipoOper(error)
+			codop.setTamam(-)
+	}
+añadir en tabla

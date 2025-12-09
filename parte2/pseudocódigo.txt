@@ -1,0 +1,150 @@
+ladoIzqint conversion
+
+//Este apartado de código nos ayudará a determinar que tipo de operando estamos trabajando 
+// INH, IMM, DIR, EXT, IDX, IDX1, IDX2, [IDX2], [n,IDX], [D,IDX]
+
+Si oper.contenido tiene un "#"
+	int conversion
+	de lo contrarioSi oper.contenido tiene con "$"
+		Si oper.contenido coincide con (0-9, A-F)
+			conversion = convertirHexABin(toInteger(oper.contenido))
+			conversion = convertirBinADec(toInteger(oper.contenido))
+
+	de lo contrario Si oper.contenido tiene con "%"
+		Si oper.contenido coincide con (0-1)
+			conversion = convertirBinADec(toInteger(oper.contenido))
+
+	de lo contrario Si oper.contenido tiene con "@"
+		Si oper.contenido coincide con (0-7)
+			conversion = convertirOctABin(toInteger(oper.contenido))
+			conversion = convertirBinADec(toInteger(oper.contenido))
+
+	de lo contrario
+		conversion toInteger(oper.contenido)
+
+	Si conversion >= 0 && conversion < 256 
+		codop.setDir(IMM (8bits))
+    de lo contrario Si conversion >= 256 && conversion <= 65535 
+		codop.setDir(IMM (16bits))
+
+Si oper.contenido no tiene ","
+	//Encabezado para obtener el valor en decimal del operando
+	Si oper.contenido inicia con "$"
+		Si oper.contenido coincide con (0-9, A-F)
+			conversion = convertirHexABin(toInteger(oper.contenido))
+			conversion = convertirBinADec(toInteger(oper.contenido))
+
+	Si oper.contenido inicia con "%"
+		Si oper.contenido coincide con (0-1)
+			conversion = convertirBinADec(toInteger(oper.contenido))
+
+	Si oper.contenido inicia con "@"
+		Si oper.contenido coincide con (0-7)
+			conversion = convertirOctABin(toInteger(oper.contenido))
+			conversion = convertirBinADec(toInteger(oper.contenido))
+
+	Si conversion >= 0 && conversion < 256 
+		codop.setDir(DIR)
+
+	de lo contrario si conversion >= 256 && conversion < 65536 
+		codop.setDir(EXT)
+
+	de lo contrario
+		imprimir(ERROR: Operando fuera de rango)
+		codop.setDir("ERROR")
+
+de lo contrario //oper.contenido tiene ",". Encabezado para indexados o relativo con ciclo
+	
+	//Dividir la palabra en dos segmentos 
+
+	String ladoIzq (parte izquierda de la coma) 
+	String ladoDer (parte derecha de la coma)
+
+	int conversion;
+
+	Si ladoIzq inicia con "["
+		si ladoDer termina con "]"
+			Si ladoIzq tiene (0-9, A-F) //Es un numero
+				//Requiere extraer solo los numeros a otra variable
+				String valor = (solo valor numerico de ladoIzq)
+				Si ladoIzq tiene "$"
+					Si ladoIzq coincide con (0-9, A-F)
+						conversion = convertirHexABin(toInteger(valor))
+						conversion = convertirBinADec(toInteger(valor))
+
+				de lo contrario Si ladoIzq tiene "%"
+					Si ladoIzq coincide con (0-1)
+						conversion = convertirBinADec(toInteger(valor))
+
+				de lo contrario Si ladoIzq tiene "@"
+					Si ladoIzq coincide con (0-7)
+						conversion = convertirOctABin(toInteger(valor))
+						conversion = convertirBinADec(toInteger(valor))
+				de lo contrario //numero decimal
+			    	conversion = toInteger(ladoIzq)
+
+				Si ladoDer tiene X || ladoDer tiene Y || ladoDer tiene SP || ladoDer tiene PC
+					si conversion >= 0 && conversion <= 65535 
+						codop.setDir([IDX2])
+			de lo contrario si lado izquierdo tiene "D" || "d"
+					Si ladoDer tiene X || ladoDer tiene Y || ladoDer tiene SP || ladoDer tiene PC
+						codop.setDir([D,IDX])
+						
+
+	de lo contrario
+			Si ladoIzq = " " || ""
+				ladoIzq = "0"
+				conversion = 0
+			Si ladoIzq tiene (0-9, A-F) //Es un numero
+
+				Si ladoIzq inicia con "$"
+					Si ladoIzq coincide con (0-9, A-F)
+						conversion = convertirHexABin(toInteger(ladoIzq))
+						conversion = convertirBinADec(toInteger(ladoIzq))
+
+				de lo contrario Si ladoIzq inicia con "%"
+					Si ladoIzq coincide con (0-1)
+						conversion = convertirBinADec(toInteger(ladoIzq))
+
+				de lo contrario Si ladoIzq inicia con "@"
+					Si ladoIzq coincide con (0-7)
+						conversion = convertirOctABin(toInteger(ladoIzq))
+						conversion = convertirBinADec(toInteger(ladoIzq))
+			    de lo contrario //numero decimal
+			    	conversion = toInteger(ladoIzq)
+				Si ladoDer inicia con "+" || ladoDer inicia con "-"	
+					Si ladoDer tiene X || ladoDer tiene Y || ladoDer tiene SP || ladoDer tiene PC
+						Si conversion >= 1 && conversion <= 8 
+							codop.setDir("IDX(pre)")
+						de lo contrario
+							imprimir(ERROR: Operando fuera de rango)
+							codop.setDir("ERROR")
+
+				de lo contrario si || ladoDer termina con "+" || ladoDer termina con "-"
+					Si ladoDer tiene X || ladoDer tiene Y || ladoDer tiene SP || ladoDer tiene PC
+						Si conversion >= 1 && conversion <= 8 
+							codop.setDir("IDX(post)")
+						de lo contrario
+							imprimir(ERROR: Operando fuera de rango)
+							codop.setDir("ERROR")
+
+				de lo contrario Si ladoDer tiene X || ladoDer tiene Y || ladoDer tiene SP || ladoDer tiene PC
+					Si conversion >= -16 && conversion <= 15 
+						codop.setDir(IDX)
+					de lo contrario si conversion >= -256 && conversion <= -16 || conversion >= 16 && conversion <= 255
+						codop.setDir(IDX1)	 
+					de lo contrario si conversion >= 256 && conversion <= 65535 
+						codop.setDir(IDX2)
+					de lo contrario
+						imprimir(ERROR: Operando fuera de rango)
+						codop.setDir("ERROR")
+
+			de lo contrario si ladoIzq = A || ladoIzq = B || ladoIzq = D //es un registro
+					Si ladoDer tiene X || ladoDer tiene Y || ladoDer tiene SP || ladoDer tiene PC
+						codop.setDir("IDX(acc)")
+					de lo contrario
+						imprimir(ERROR: no se coloco un indice)
+						codop.setDir("ERROR")
+			de lo contrario
+					imprimir(ERROR: escritura incorrecta)
+					codop.setDir("ERROR")
